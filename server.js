@@ -12,7 +12,6 @@ const session = require('express-session');
 const app = express();
 
 
-console.log("MONGO_URI =", process.env.MONGO_URI); // ✅ debug check
 // MongoDB Atlas connection
 mongoose.connect(process.env.MONGO_URI, {
   useNewUrlParser: true,
@@ -208,15 +207,20 @@ app.post('/signup', async (req, res) => {
 });
 
 app.post('/login', async (req, res) => {
-  const { username, password } = req.body;
+    const { username, password } = req.body;
 
-  // Bypass for Akshay
-  if (username === 'Akshay' && password === 'akshay123') {
-    req.session.userId = 'admin-akshay';
-    req.session.username = 'Akshay';
-    req.session.isAdmin = true;
-    return res.json({ message: 'Admin login successful!' });
-  }
+    // Admin authentication
+    if (process.env.ADMIN_USERNAME &&
+        process.env.ADMIN_PASSWORD &&
+        username === process.env.ADMIN_USERNAME &&
+        password === process.env.ADMIN_PASSWORD) {
+
+        req.session.userId = 'admin-akshay';
+        req.session.username = process.env.ADMIN_USERNAME;
+        req.session.isAdmin = true;
+
+       return res.json({ message: 'Admin login successful!', isAdmin: true });
+    }
 
   try {
     const user = await User.findOne({ username });

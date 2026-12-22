@@ -1,17 +1,17 @@
+
 services:
   mongodb:
-    image: mongo:latest
+    image: mongo:8.0
     container_name: pharmacy-mongodb
-    ports:
-      - "27017:27017"
     volumes:
       - mongo-data:/data/db
     environment:
-      MONGO_INITDB_ROOT_USERNAME: "akshay134"
-      MONGO_INITDB_ROOT_PASSWORD: "Akshay@134"
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
     restart: always
     networks:
       - pharmacy_medicine_network
+
   app:
     build:
       context: .
@@ -20,6 +20,12 @@ services:
     container_name: pharmacy-app
     ports:
       - "3000:3000"
+    environment:
+      MONGO_URI: "mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongodb:27017/pharmacy?authSource=admin"
+      SESSION_SECRET: ${SESSION_SECRET}
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      PORT: ${PORT}
     depends_on:
       - mongodb
     networks:
